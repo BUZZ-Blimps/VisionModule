@@ -35,8 +35,8 @@ except ImportError:
 from blimp_vision.blob_detector import BlobDetectorClass  # noqa: E402
 
 WIDTH, HEIGHT = 640, 480
-PURPLE_HSV = (120, 120, 150)  # Inside the default purple range
-GREEN_HSV = (55, 120, 150)    # Inside the default green range
+PURPLE_HSV = (155, 65, 100)   # Typical purple balloon color on the blimp camera
+GREEN_HSV = (35, 120, 130)    # Typical green balloon color on the blimp camera
 
 
 def hsv_to_bgr(hsv):

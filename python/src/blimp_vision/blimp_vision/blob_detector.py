@@ -8,24 +8,25 @@ from blimp_vision_msgs.msg import Detection
 class BlobDetectorClass:
     def __init__(self):
          ######## Define prarmeters ########
-        # Green HSV
-        self.green_uh = 76
-        self.green_lh = 39
-        self.green_us = 153
-        self.green_ls = 78
-        self.green_uv = 219
-        self.green_lv = 58
+        # HSV ranges tuned on blimp 3 camera footage of the foil game balloons (Dec 2026, see HSV_FIXES.md)
+        # Green HSV (the green foil balloon looks yellow-green on camera)
+        self.green_uh = 75
+        self.green_lh = 26
+        self.green_us = 255
+        self.green_ls = 70
+        self.green_uv = 255
+        self.green_lv = 60
 
-        # Purple HSV
-        self.purple_uh = 133
-        self.purple_lh = 106
-        self.purple_us = 189
+        # Purple HSV (the purple foil balloon looks reddish-purple on camera)
+        self.purple_uh = 179
+        self.purple_lh = 120
+        self.purple_us = 255
         self.purple_ls = 30
-        self.purple_uv = 180
-        self.purple_lv = 62
+        self.purple_uv = 255
+        self.purple_lv = 30
 
         # Filters
-        self.min_percent_filled = 60
+        self.min_percent_filled = 55
         self.min_area = 250
         self.include_green = True
         self.include_purple = True

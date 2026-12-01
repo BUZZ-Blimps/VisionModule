@@ -60,13 +60,46 @@ They cover detection of still, moving and green balloons; correct size before an
 - The `camera_node.py` changes (startup handling, streaming), which need ROS 2, the stereo camera and the Rockchip GStreamer plugin.
 - Real footage. The default HSV ranges in `blob_detector.py` and `contour_goal_detection.py` haven't been checked against current balloons, goals or lighting.
 
+## Color tuning (December 2026)
+
+The original color ranges didn't match the current game balloons, which are shiny **foil** balloons:
+- The old "purple" range (hue 106–133) matched the **blue** foil balloon hanging in the lab, not the purple game balloon.
+- On blimp 3's camera, the purple balloon is reddish-purple (hue ~120–179), and the green balloon is yellow-green (hue ~26–70).
+
+**Method:**
+1. Recorded 30 s clips of each balloon at different distances and positions, plus a 20 s clip of the empty room, from blimp 3's left camera.
+2. Measured balloon colors inside hand-marked balloons in 12 frames per clip.
+3. Searched for ranges that cover the balloons but not the background.
+4. Ran the detector on every frame.
+
+| Setting | Old | New |
+|---|---|---|
+| Purple H / S / V | 106–133 / 30–189 / 62–180 | **120–179 / 30–255 / 30–255** |
+| Green H / S / V | 39–76 / 78–153 / 58–219 | **26–75 / 70–255 / 60–255** |
+| `min_percent_filled` | 60 | **55** |
+
+**Results on the recorded clips:**
+
+| | Old ranges | New ranges |
+|---|---|---|
+| Purple clip: frames with a detection | 3% | 94% |
+| Purple clip: correct in checked frames | 0/12 | 11/12 (size within ~10%) |
+| Green clip: frames with a detection | 11% | 66% |
+| Green clip: correct in checked frames | 0/12 | 9/12 (size within ~1%) |
+| Empty room: frames with a false detection | 6% | 0% |
+
+**Limits:**
+- Tuned in one room, under one lighting setup, on one camera. Check again under competition lighting and on other blimps.
+- Green is the weak spot. Its yellow end overlaps the plywood board's color, and the balloon's large red lettering hides the green when it faces the camera. Widening green further caused false detections on the plywood.
+- The purple balloon's color also wraps around to hue 0–5 (reddish). The detector supports only one range per color, so those pixels are not used. Adding a second range per color would help both purple and, possibly, red-lettered green.
+
 ## Next steps
 
 1. **Run on a blimp.** Build and launch as usual, e.g. `ros2 launch blimp_vision 1_BurnCream.launch.py`.
    - Check the log for model or stream errors.
    - Run `ros2 topic echo /BurnCream/targets` while holding a balloon in front of the camera. Values should be non-negative, and `box_w`/`box_h` should grow as the balloon gets closer.
 2. **Decide the goal model with Nathan.** Either add `goal_v11n_rknn_model` to `models/goal/` or change the launch files to `goal_v11s_rknn_model` (bigger and slower). Until then, goal search uses HSV only.
-3. **Tune the HSV ranges** for current balloons and lighting using `BuzzBlimpsHSVTuner`, and record a few videos (`save_frames:=true`) to re-test without flying.
+3. **Re-check the tuned ranges** (see "Color tuning") on other blimps and under competition lighting. Record short clips from the blimp camera to re-tune if needed.
 4. **Merge or rebase the `yaml-loader` branch** so tuned values load from a YAML file instead of being hard-coded. It should be compatible with this branch.
 5. **Check the catch triggers.** Balloon sizes are now accurate rather than inflated, so `BALL_GATE_OPEN_TRIGGER` / `BALL_CATCH_TRIGGER` in BlimpCore may need re-tuning in flight.
 6. **Clean up later:**
