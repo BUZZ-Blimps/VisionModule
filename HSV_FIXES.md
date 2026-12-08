@@ -93,11 +93,25 @@ The original color ranges didn't match the current game balloons, which are shin
 - Green is the weak spot. Its yellow end overlaps the plywood board's color, and the balloon's large red lettering hides the green when it faces the camera. Widening green further caused false detections on the plywood.
 - The purple balloon's color also wraps around to hue 0–5 (reddish). The detector supports only one range per color, so those pixels are not used. Adding a second range per color would help both purple and, possibly, red-lettered green.
 
+## Live results on blimp 3 (December 2026)
+
+Tuned code running live on blimp 3 (`core-opi-3`), checked with `python/tools/hsv_debug.py` (same detector and camera settings as the node, frames saved and reviewed by eye):
+
+| Test | Detected | Position spread | Width |
+|---|---|---|---|
+| Empty room | 0% | - | - |
+| Green balloon, ~3 m | 86% | x 349-358 | 36-50 px (avg 43) |
+| Purple balloon, ~3 m | 98% | x 355-359 | 21-57 px (avg 38) |
+
+Every detection was on the balloon. Through the ROS node (`/Turbo/targets`), purple measured 89% at ~1 m (~76 px) and 71% at ~3 m (~25 px), so the size grows as the balloon gets closer.
+
+An earlier run through the ROS node gave weaker green results and ~23% false detections in an empty room. That run could not be reproduced: recorded clips and the live debug capture were both clean. Possible causes are a different scene or `catching_blimp` running at the same time (it changes the node between ball and goal search). Re-check through the node if it shows up again.
+
+Known weak spots: the green balloon looks pale and grey-green far away, and the metal rail's reflection has almost the same color, so widening the green range brings false detections back.
+
 ## Next steps
 
-1. **Run on a blimp.** Build and launch as usual, e.g. `ros2 launch blimp_vision 1_BurnCream.launch.py`.
-   - Check the log for model or stream errors.
-   - Run `ros2 topic echo /BurnCream/targets` while holding a balloon in front of the camera. Values should be non-negative, and `box_w`/`box_h` should grow as the balloon gets closer.
+1. **Flight test on blimp 3** with `catching_blimp` running, to check approach and catching with the live detector. If false detections come back, capture them with `python/tools/hsv_debug.py`.
 2. **Decide the goal model with Nathan.** Either add `goal_v11n_rknn_model` to `models/goal/` or change the launch files to `goal_v11s_rknn_model` (bigger and slower). Until then, goal search uses HSV only.
 3. **Re-check the tuned ranges** (see "Color tuning") on other blimps and under competition lighting. Record short clips from the blimp camera to re-tune if needed.
 4. **Merge or rebase the `yaml-loader` branch** so tuned values load from a YAML file instead of being hard-coded. It should be compatible with this branch.
